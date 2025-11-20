@@ -1,0 +1,324 @@
+import React, { useState, useEffect } from 'react';
+import { Sparkles, Video, Share2, Heart, Smartphone, Zap, BookOpen, Mic, Image as ImageIcon, Check, Copy, Menu, X, Download } from 'lucide-react';
+
+// --- Database de Estratégias Virais (Focado em CANAL DARK / SEM ROSTO) ---
+const contentStrategies = {
+  'teologia_profunda': [
+    {
+      id: 1,
+      hook: "Jesus nunca disse 'Siga seu coração'.",
+      visual: "Imagem de fundo: Um coração humano anatômico pulsando em preto e branco, ou uma pintura clássica com efeito de 'glitch'. Legenda amarela grande no centro.",
+      script: "(Narração ou Texto): A cultura diz para você seguir seus sentimentos. A Bíblia diz que o coração é enganoso (Jeremias 17:9). Jesus não disse 'siga seu coração', Ele disse 'Negue-se a si mesmo e siga-me'.",
+      cta: "O que você prefere seguir? Comente.",
+      vibe: "Impactante"
+    },
+    {
+      id: 2,
+      hook: "A frase mais assustadora da Bíblia.",
+      visual: "Vídeo de uma tempestade em alto mar ou um abismo escuro (Drone shot). Texto branco com sombra. Fonte: Serifada (Cinematográfica).",
+      script: "Não é sobre o inferno. É Mateus 7:23: 'Apartai-vos de mim, nunca vos conheci'. Você pode passar a vida na igreja e ser um estranho para Deus. Intimidade > Religiosidade.",
+      cta: "Envie para alertar um amigo.",
+      vibe: "Alerta/Sério"
+    },
+    {
+      id: 3,
+      hook: "Por que Deus permitiu que José fosse preso?",
+      visual: "Animação simples de correntes caindo ou time-lapse de uma prisão antiga/masmorra (estilo documentário).",
+      script: "Às vezes, a cova é o único transporte para o palácio. Se José não fosse preso, ele nunca encontraria o copeiro, e nunca chegaria ao Faraó. Sua dor é transporte, não destino.",
+      cta: "Digite 'Eu confio' se você crê.",
+      vibe: "Motivacional"
+    }
+  ],
+  'storytelling_visual': [
+    {
+      id: 4,
+      hook: "POV: O Filho Pródigo mandando mensagem em 2025.",
+      visual: "Tela de chat (WhatsApp/iMessage) com fundo desfocado. Mensagens subindo: 'Pai, perdi tudo...', 'Tô com vergonha...', 'Posso voltar?'. Resposta do Pai: Áudio de 0:00 (Status: Gravando...).",
+      script: "Não precisa de voz. Use a música 'Reckless Love' instrumental. O foco é a emoção da conversa de texto que mostra a graça de Deus.",
+      cta: "Volte para casa. Ele está esperando.",
+      vibe: "Emocionante"
+    },
+    {
+      id: 5,
+      hook: "Como seria a Criação em 4K?",
+      visual: "Montagem rápida (cortes de 0.5s): Galáxias, nascimento de flores, ondas gigantes, olhos de animais, DNA humano. Imagens de alta qualidade (Pexels/Unsplash).",
+      script: "Áudio: Gênesis 1 narrado com voz grave e eco. 'No princípio...'. Apenas a grandiosidade da criação falando por si só.",
+      cta: "Siga para ver mais da grandeza de Deus.",
+      vibe: "Estético/Natureza"
+    }
+  ],
+  'curiosidade_biblica': [
+    {
+      id: 6,
+      hook: "Você sabia que não eram 3 reis magos?",
+      visual: "Pintura clássica dos reis magos com um 'X' vermelho animado em cima. Depois, zoom no texto bíblico de Mateus 2.",
+      script: "A Bíblia diz que eram 'magos do oriente' e que trouxeram 3 presentes (ouro, incenso, mirra), mas nunca diz que eram apenas três homens. A tradição inventou o número, a Bíblia foca no presente.",
+      cta: "Sabia dessa? Comente 'Sabia' ou 'Chocado'.",
+      vibe: "Curiosidade"
+    },
+    {
+      id: 7,
+      hook: "O homem que viveu mais que todos morreu antes do pai.",
+      visual: "Linha do tempo animada simples. Nome: Matusalém (969 anos). Nome: Enoque (365 anos).",
+      script: "Matusalém viveu 969 anos e morreu. Seu pai, Enoque, viveu apenas 365, mas 'Deus o tomou para si'. Vida longa não é viver muito, é viver com Deus.",
+      cta: "Siga para mais curiosidades bíblicas.",
+      vibe: "Educativo"
+    }
+  ],
+  'cinematic_peace': [
+    {
+      id: 8,
+      hook: "10 segundos de paz para sua ansiedade.",
+      visual: "Loop de vídeo suave: Chuva caindo numa janela, café sendo passado em câmera lenta, ou uma vela queimando. Sem texto frenético.",
+      script: "Apenas instrumental Lo-Fi cristão. Texto pequeno no centro: 'Aquieta-te. Eu sou Deus. (Salmos 46:10)'.",
+      cta: "Salve para ver quando estiver ansioso.",
+      vibe: "Relaxante/ASMR"
+    }
+  ]
+};
+
+const App = () => {
+  const [category, setCategory] = useState('teologia_profunda');
+  const [generatedIdea, setGeneratedIdea] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [savedIdeas, setSavedIdeas] = useState([]);
+  const [copied, setCopied] = useState(false);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
+  const [activeTab, setActiveTab] = useState('generator'); // 'generator', 'saved'
+
+  const handleGenerate = () => {
+    setLoading(true);
+    setCopied(false);
+    setTimeout(() => {
+      const strategies = contentStrategies[category];
+      const randomIdea = strategies[Math.floor(Math.random() * strategies.length)];
+      setGeneratedIdea(randomIdea);
+      setLoading(false);
+      setActiveTab('generator');
+    }, 600);
+  };
+
+  const handleSave = () => {
+    if (generatedIdea && !savedIdeas.find(i => i.id === generatedIdea.id)) {
+      setSavedIdeas([generatedIdea, ...savedIdeas]);
+    }
+  };
+
+  const handleCopy = () => {
+    if (!generatedIdea) return;
+    const textToCopy = `HOOK: ${generatedIdea.hook}\n\nVISUAL: ${generatedIdea.visual}\n\nROTEIRO: ${generatedIdea.script}\n\nCTA: ${generatedIdea.cta}`;
+    const textArea = document.createElement("textarea");
+    textArea.value = textToCopy;
+    document.body.appendChild(textArea);
+    textArea.select();
+    try {
+      document.execCommand('copy');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Falha ao copiar', err);
+    }
+    document.body.removeChild(textArea);
+  };
+
+  useEffect(() => {
+    handleGenerate();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-white font-sans pb-20 md:pb-0">
+      
+      {/* Mobile Header */}
+      <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-md">
+        <div className="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <div className="bg-gradient-to-tr from-indigo-600 to-purple-600 p-1.5 rounded-lg">
+              <Sparkles className="w-5 h-5 text-white" />
+            </div>
+            <h1 className="text-lg font-bold leading-none">
+              ViralGospel <span className="text-slate-500 font-light block text-[10px]">Dark Mobile</span>
+            </h1>
+          </div>
+          <button 
+            onClick={() => setShowInstallGuide(true)}
+            className="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full flex items-center gap-1 transition-colors"
+          >
+            <Download size={12} /> App
+          </button>
+        </div>
+      </header>
+
+      <main className="max-w-md mx-auto px-4 py-6 space-y-6">
+        
+        {/* Mobile Tabs */}
+        <div className="flex bg-slate-900 p-1 rounded-xl mb-6 border border-slate-800">
+           <button 
+             onClick={() => setActiveTab('generator')}
+             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${activeTab === 'generator' ? 'bg-slate-800 text-white shadow' : 'text-slate-500'}`}
+           >
+             Gerador
+           </button>
+           <button 
+             onClick={() => setActiveTab('saved')}
+             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2 ${activeTab === 'saved' ? 'bg-slate-800 text-white shadow' : 'text-slate-500'}`}
+           >
+             Salvos 
+             <span className="bg-slate-700 text-[10px] px-1.5 rounded-full">{savedIdeas.length}</span>
+           </button>
+        </div>
+
+        {activeTab === 'generator' ? (
+          <>
+            {/* Selector Scroll Horizontal */}
+            <div className="overflow-x-auto pb-2 -mx-4 px-4 custom-scrollbar flex gap-3 md:flex-wrap md:justify-center">
+               {[
+                 {id: 'teologia_profunda', label: 'Teologia', icon: <BookOpen size={14}/>, color: 'indigo'},
+                 {id: 'storytelling_visual', label: 'Stories', icon: <Video size={14}/>, color: 'blue'},
+                 {id: 'curiosidade_biblica', label: 'Curiosidade', icon: <Zap size={14}/>, color: 'amber'},
+                 {id: 'cinematic_peace', label: 'Paz', icon: <ImageIcon size={14}/>, color: 'teal'},
+               ].map((cat) => (
+                 <button
+                   key={cat.id}
+                   onClick={() => setCategory(cat.id)}
+                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl whitespace-nowrap text-sm font-medium transition-all border ${
+                     category === cat.id 
+                     ? `bg-${cat.color}-600 border-${cat.color}-500 text-white shadow-lg` 
+                     : 'bg-slate-900 border-slate-800 text-slate-400'
+                   }`}
+                 >
+                   {cat.icon} {cat.label}
+                 </button>
+               ))}
+            </div>
+
+            {/* Main Card Area */}
+            {generatedIdea && (
+              <div className="relative animate-fade-in">
+                <div className="absolute -inset-1 bg-gradient-to-b from-indigo-900 to-slate-900 rounded-3xl blur opacity-50"></div>
+                <div className="relative bg-slate-900 rounded-3xl p-5 border border-slate-800 shadow-2xl">
+                  
+                  {/* Card Header */}
+                  <div className="flex justify-between items-start mb-4">
+                    <span className="px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-slate-950 text-slate-400 border border-slate-800">
+                      {generatedIdea.vibe}
+                    </span>
+                    <div className="flex gap-2">
+                      <button onClick={handleSave} className="p-2 bg-slate-800 rounded-full text-slate-400 active:text-pink-500 active:scale-95 transition-all">
+                        <Heart size={18} />
+                      </button>
+                      <button onClick={handleCopy} className="p-2 bg-slate-800 rounded-full text-slate-400 active:text-green-500 active:scale-95 transition-all">
+                        {copied ? <Check size={18} className="text-green-500"/> : <Copy size={18} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Hook */}
+                  <div className="mb-6">
+                    <label className="text-[10px] font-bold text-slate-500 uppercase mb-1 block">Gancho (Tela)</label>
+                    <div className="text-xl font-bold text-white leading-tight font-serif">
+                      "{generatedIdea.hook}"
+                    </div>
+                  </div>
+
+                  {/* Visual & Script */}
+                  <div className="space-y-4">
+                    <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/50">
+                      <div className="flex items-center gap-2 mb-1 text-blue-400">
+                        <ImageIcon size={12} />
+                        <span className="text-[10px] font-bold uppercase">Visual</span>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">{generatedIdea.visual}</p>
+                    </div>
+
+                    <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/50">
+                      <div className="flex items-center gap-2 mb-1 text-green-400">
+                        <Mic size={12} />
+                        <span className="text-[10px] font-bold uppercase">Narração</span>
+                      </div>
+                      <p className="text-xs text-slate-300 italic leading-relaxed">"{generatedIdea.script}"</p>
+                    </div>
+                    
+                    <div className="bg-indigo-900/20 p-3 rounded-xl border border-indigo-500/20">
+                      <span className="text-[10px] font-bold text-indigo-400 uppercase block mb-1">CTA Final</span>
+                      <p className="text-xs text-indigo-200 font-medium">{generatedIdea.cta}</p>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            )}
+
+            {/* Generate Button (Mobile Floating or Static) */}
+            <button 
+              onClick={handleGenerate}
+              disabled={loading}
+              className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-900/40 active:scale-95 transition-all flex items-center justify-center gap-2 mt-4"
+            >
+              {loading ? <span className="animate-pulse">Criando...</span> : <><Zap size={20} fill="currentColor" className="text-yellow-300" /> Gerar Novo Roteiro</>}
+            </button>
+          </>
+        ) : (
+          // SAVED TAB
+          <div className="space-y-3">
+             {savedIdeas.length === 0 ? (
+               <div className="text-center py-10 text-slate-500">
+                 <BookOpen size={40} className="mx-auto mb-2 opacity-20"/>
+                 <p>Você ainda não salvou ideias.</p>
+               </div>
+             ) : (
+               savedIdeas.map((idea, idx) => (
+                 <div key={idx} className="bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col gap-2">
+                   <span className="text-[10px] text-indigo-400 uppercase font-bold">{idea.vibe}</span>
+                   <p className="text-sm font-medium text-slate-200">"{idea.hook}"</p>
+                   <div className="h-px bg-slate-800 my-1"></div>
+                   <p className="text-xs text-slate-500 line-clamp-2">{idea.visual}</p>
+                 </div>
+               ))
+             )}
+          </div>
+        )}
+
+      </main>
+
+      {/* Install Guide Modal */}
+      {showInstallGuide && (
+        <div className="fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-slate-900 rounded-2xl p-6 max-w-xs w-full border border-slate-700 relative">
+            <button onClick={() => setShowInstallGuide(false)} className="absolute top-3 right-3 text-slate-500 hover:text-white">
+              <X size={20} />
+            </button>
+            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+              <Smartphone className="text-indigo-500" /> Instalar App
+            </h3>
+            <div className="space-y-4 text-sm text-slate-300">
+              <p>Como este é um Web App, você não precisa da loja de aplicativos.</p>
+              
+              <div className="bg-slate-800 p-3 rounded-lg">
+                <strong className="text-white block mb-1">🤖 Android (Chrome):</strong>
+                1. Clique nos 3 pontinhos (menu).<br/>
+                2. Selecione <strong>"Adicionar à tela inicial"</strong>.<br/>
+                3. Confirme em "Adicionar".
+              </div>
+
+              <div className="bg-slate-800 p-3 rounded-lg">
+                <strong className="text-white block mb-1">🍎 iOS (Safari):</strong>
+                1. Clique no botão Compartilhar (quadrado com seta).<br/>
+                2. Role e toque em <strong>"Adicionar à Tela de Início"</strong>.
+              </div>
+              
+              <p className="text-xs text-slate-500 text-center mt-2">Agora você terá um ícone direto para o ViralGospel no seu menu!</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar { height: 0px; background: transparent; }
+        @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fade-in 0.3s ease-out forwards; }
+      `}</style>
+    </div>
+  );
+};
+
+export default App;
